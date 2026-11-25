@@ -18,6 +18,17 @@
   --color-volt: #c8ff3d;
   --color-aqua: #3ee6d0;
   --color-iris: #8c7dff;
+
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(40px, 30px, 0) scale(1.12);
+    }
+  }
 }
 
 @layer base {
