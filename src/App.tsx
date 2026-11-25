@@ -1,4 +1,6 @@
 import Navbar from './components/Navbar.tsx'
+import About from './sections/About.tsx'
+import Experience from './sections/Experience.tsx'
 import Hero from './sections/Hero.tsx'
 
 export default function App() {
@@ -13,6 +15,8 @@ export default function App() {
       <Navbar />
       <main id="main">
         <Hero />
+        <About />
+        <Experience />
       </main>
     </>
   )
