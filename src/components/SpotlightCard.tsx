@@ -1,0 +1,24 @@
+import type { PointerEvent, ReactNode } from 'react'
+
+interface SpotlightCardProps {
+  children: ReactNode
+  className?: string
+}
+
+export default function SpotlightCard({ children, className = '' }: SpotlightCardProps) {
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const target = event.currentTarget
+    const rect = target.getBoundingClientRect()
+    target.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
+    target.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
+  }
+
+  return (
+    <div
+      onPointerMove={handlePointerMove}
+      className={`spotlight glass rounded-2xl p-6 ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
