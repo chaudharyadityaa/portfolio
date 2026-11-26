@@ -1,0 +1,270 @@
+import { useState } from 'react'
+import type { ChangeEvent, FormEvent, ReactNode } from 'react'
+import { send } from '@emailjs/browser'
+import { Loader2, Send } from 'lucide-react'
+import { profile } from '../data/profile.ts'
+
+type Status = 'idle' | 'sending' | 'success' | 'error'
+
+interface FormValues {
+  name: string
+  email: string
+  title: string
+  message: string
+  website: string
+}
+
+type FieldName = 'name' | 'email' | 'title' | 'message'
+type FormErrors = Partial<Record<FieldName, string>>
+
+const initialValues: FormValues = { name: '', email: '', title: '', message: '', website: '' }
+
+const COOLDOWN_MS = 60_000
+const STORAGE_KEY = 'portfolio:last-message-at'
+
+const inputClass =
+  'w-full rounded-xl border border-white/10 bg-ink-900/70 px-4 py-3 text-mist-100 placeholder:text-mist-500 transition-colors focus:border-volt/60'
+
+function validate(values: FormValues): FormErrors {
+  const errors: FormErrors = {}
+  if (values.name.trim().length < 2) errors.name = 'Please enter your name.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+    errors.email = 'Please enter a valid email address.'
+  }
+  if (values.title.trim().length < 3) errors.title = 'Please add a short subject.'
+  if (values.message.trim().length < 10) {
+    errors.message = 'Your message should be at least 10 characters.'
+  }
+  return errors
+}
+
+function lastSentAt(): number {
+  try {
+    return Number(window.localStorage.getItem(STORAGE_KEY)) || 0
+  } catch {
+    return 0
+  }
+}
+
+function rememberSent() {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, String(Date.now()))
+  } catch {
+    // Storage can be blocked (private mode); the form still works without it.
+  }
+}
+
+interface FieldProps {
+  id: string
+  label: string
+  error?: string
+  children: ReactNode
+}
+
+function Field({ id, label, error, children }: FieldProps) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-mist-100">
+        {label}
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-rose-300">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export default function ContactForm() {
+  const [values, setValues] = useState<FormValues>(initialValues)
+  const [errors, setErrors] = useState<FormErrors>({})
+  const [status, setStatus] = useState<Status>('idle')
+  const [feedback, setFeedback] = useState('')
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const field = event.target.name as keyof FormValues
+    const { value } = event.target
+    setValues((current) => ({ ...current, [field]: value }))
+    setErrors((current) => {
+      const next = { ...current }
+      delete next[field as FieldName]
+      return next
+    })
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (status === 'sending') return
+
+    const nextErrors = validate(values)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) {
+      setStatus('idle')
+      setFeedback('')
+      return
+    }
+
+    // Hidden "website" field: real visitors never fill it, bots often do.
+    if (values.website) {
+      setValues(initialValues)
+      setStatus('success')
+      setFeedback("Thanks! Your message is on its way. I'll reply soon.")
+      return
+    }
+
+    if (Date.now() - lastSentAt() < COOLDOWN_MS) {
+      setStatus('error')
+      setFeedback('You just sent a message. Please wait a minute before sending another.')
+      return
+    }
+
+    const serviceId = import.meta.env.VITE_APP_EMAILJS_SERVICE_ID
+    const templateId = import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID
+    const publicKey = import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
+    if (!serviceId || !templateId || !publicKey) {
+      setStatus('error')
+      setFeedback(`The form is not available right now. Please email me at ${profile.email}.`)
+      return
+    }
+
+    setStatus('sending')
+    setFeedback('')
+    try {
+      await send(
+        serviceId,
+        templateId,
+        {
+          name: values.name.trim(),
+          email: values.email.trim(),
+          title: values.title.trim(),
+          message: values.message.trim(),
+          time:
+            new Date().toLocaleString('en-IN', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+              timeZone: 'Asia/Kolkata',
+            }) + ' IST',
+        },
+        { publicKey },
+      )
+      rememberSent()
+      setValues(initialValues)
+      setStatus('success')
+      setFeedback("Thanks! Your message is on its way. I'll reply soon.")
+    } catch {
+      setStatus('error')
+      setFeedback(`Something went wrong sending your message. Please email me at ${profile.email}.`)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="name" label="Your name" error={errors.name}>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            maxLength={80}
+            placeholder="Jane Doe"
+            value={values.name}
+            onChange={handleChange}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? 'name-error' : undefined}
+            className={inputClass}
+          />
+        </Field>
+        <Field id="email" label="Your email" error={errors.email}>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            maxLength={120}
+            placeholder="jane@company.com"
+            value={values.email}
+            onChange={handleChange}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            className={inputClass}
+          />
+        </Field>
+      </div>
+
+      <Field id="title" label="Subject" error={errors.title}>
+        <input
+          id="title"
+          name="title"
+          type="text"
+          maxLength={120}
+          placeholder="Software developer opportunity"
+          value={values.title}
+          onChange={handleChange}
+          aria-invalid={errors.title ? true : undefined}
+          aria-describedby={errors.title ? 'title-error' : undefined}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field id="message" label="Message" error={errors.message}>
+        <textarea
+          id="message"
+          name="message"
+          rows={5}
+          maxLength={2000}
+          placeholder="Tell me about the role or project..."
+          value={values.message}
+          onChange={handleChange}
+          aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? 'message-error' : undefined}
+          className={`${inputClass} resize-y`}
+        />
+      </Field>
+
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Website
+          <input
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={values.website}
+            onChange={handleChange}
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          disabled={status === 'sending'}
+          className="inline-flex items-center gap-2 rounded-full bg-volt px-6 py-3 font-semibold text-ink-950 transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
+        >
+          {status === 'sending' ? (
+            <>
+              <Loader2 size={18} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+              Sending…
+            </>
+          ) : (
+            <>
+              <Send size={18} aria-hidden="true" />
+              Send message
+            </>
+          )}
+        </button>
+
+        <p
+          role="status"
+          aria-live="polite"
+          className={`text-sm ${status === 'error' ? 'text-rose-300' : 'text-volt'}`}
+        >
+          {feedback}
+        </p>
+      </div>
+    </form>
+  )
+}
