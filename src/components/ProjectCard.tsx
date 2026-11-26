@@ -1,6 +1,7 @@
 import { ArrowUpRight, Check } from 'lucide-react'
 import MicroservicesArt from './MicroservicesArt.tsx'
 import Reveal from './Reveal.tsx'
+import Tilt from './Tilt.tsx'
 import type { Project } from '../data/projects.ts'
 
 interface ProjectCardProps {
@@ -15,7 +16,7 @@ export default function ProjectCard({ project, flip }: ProjectCardProps) {
     <Reveal>
       <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div className={flip ? 'lg:order-2' : ''}>
-          <div className="glass overflow-hidden rounded-2xl shadow-2xl shadow-black/40">
+          <Tilt className="glass overflow-hidden rounded-2xl shadow-2xl shadow-black/40">
             <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
               <span aria-hidden="true" className="size-2.5 rounded-full bg-[#ff5f57]" />
               <span aria-hidden="true" className="size-2.5 rounded-full bg-[#febc2e]" />
@@ -36,7 +37,7 @@ export default function ProjectCard({ project, flip }: ProjectCardProps) {
             ) : (
               <MicroservicesArt />
             )}
-          </div>
+          </Tilt>
         </div>
 
         <div>

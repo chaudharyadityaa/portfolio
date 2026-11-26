@@ -1,3 +1,5 @@
+import BackgroundCanvas from './components/BackgroundCanvas.tsx'
+import EffectsToggle from './components/EffectsToggle.tsx'
 import Footer from './components/Footer.tsx'
 import Navbar from './components/Navbar.tsx'
 import Preloader from './components/Preloader.tsx'
@@ -25,6 +27,7 @@ export default function App() {
       >
         Skip to content
       </a>
+      <BackgroundCanvas />
       <SmoothScroll />
       <ScrollProgress />
       <Navbar />
@@ -41,6 +44,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      <EffectsToggle />
     </>
   )
 }
