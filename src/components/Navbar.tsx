@@ -35,21 +35,21 @@ export default function Navbar() {
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5"
+        className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-5"
       >
         <a
           href="#home"
-          className="roll-host font-display text-2xl font-extrabold tracking-tight text-mist-100"
+          className="roll-host shrink-0 font-display text-2xl font-extrabold tracking-tight text-mist-100"
         >
           <RollingText text="<AC/>" />
         </a>
 
-        <ul className="hidden items-center gap-10 md:flex">
+        <ul className="hidden items-center gap-7 lg:flex xl:gap-10">
           {navItems.map((item) => (
             <li key={item.href}>
               <a
                 href={item.href}
-                className="roll-host font-display text-lg font-extrabold tracking-wide text-mist-100 uppercase"
+                className="roll-host font-display text-base font-extrabold tracking-wide text-mist-100 uppercase xl:text-lg"
               >
                 <RollingText text={item.label} />
               </a>
@@ -59,14 +59,14 @@ export default function Navbar() {
 
         <a
           href="#contact"
-          className="roll-host roll-keep hidden rounded-full bg-volt px-6 py-3 font-display text-base font-extrabold tracking-wide text-ink-950 uppercase hover:shadow-[0_0_30px_-4px_var(--color-volt)] md:inline-block"
+          className="roll-host roll-keep hidden shrink-0 rounded-full bg-volt px-5 py-2.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap text-ink-950 uppercase hover:shadow-[0_0_30px_-4px_var(--color-volt)] lg:inline-block xl:px-6 xl:py-3 xl:text-base"
         >
           <RollingText text="Let's talk" />
         </a>
 
         <button
           type="button"
-          className="grid size-10 place-items-center rounded-lg text-mist-100 md:hidden"
+          className="grid size-10 place-items-center rounded-lg text-mist-100 lg:hidden"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -77,7 +77,7 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-white/10 px-5 pb-6 md:hidden">
+        <div id="mobile-menu" className="border-t border-white/10 px-5 pb-6 lg:hidden">
           <ul className="flex flex-col gap-1 pt-3">
             {navItems.map((item) => (
               <li key={item.href}>
