@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
 import { MathUtils } from 'three'
 import type { Group, Mesh } from 'three'
+import { heroScroll } from '../lib/scrollState.ts'
 
 const VOLT = '#c8ff3d'
 const AQUA = '#3ee6d0'
@@ -85,13 +86,24 @@ function Scene({ animate }: AnimateProps) {
 
   useFrame((state, delta) => {
     if (!animate) return
+    const progress = heroScroll.progress
+
     const group = pivot.current
     if (group) {
-      group.rotation.y = MathUtils.damp(group.rotation.y, state.pointer.x * 0.45, 3, delta)
-      group.rotation.x = MathUtils.damp(group.rotation.x, -state.pointer.y * 0.3, 3, delta)
+      // Keep the mouse influence within a sensible range, even far outside the canvas.
+      const px = MathUtils.clamp(state.pointer.x, -1, 1)
+      const py = MathUtils.clamp(state.pointer.y, -1, 1)
+
+      group.rotation.y = MathUtils.damp(group.rotation.y, px * 0.45 + progress * 1.2, 3, delta)
+      group.rotation.x = MathUtils.damp(group.rotation.x, -py * 0.3, 3, delta)
+
+      // Scrolling zooms the scene a little and drifts it down inside the canvas.
+      group.scale.setScalar(MathUtils.damp(group.scale.x, 1 + progress * 0.3, 4, delta))
+      group.position.y = MathUtils.damp(group.position.y, -progress * 0.9, 4, delta)
     }
+
     if (core.current) {
-      core.current.rotation.y += delta * 0.25
+      core.current.rotation.y += delta * (0.25 + progress * 0.6)
       core.current.rotation.x += delta * 0.08
     }
   })

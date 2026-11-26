@@ -1,13 +1,16 @@
 import { lazy, Suspense, useRef } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react'
 import { profile, stats } from '../data/profile.ts'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
+import { INTRO_DURATION, playIntro } from '../lib/intro.ts'
+import { heroScroll } from '../lib/scrollState.ts'
 
 const HeroScene = lazy(() => import('../components/HeroScene.tsx'))
 
-gsap.registerPlugin(useGSAP)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null)
@@ -24,7 +27,42 @@ export default function Hero() {
           duration: 0.8,
           ease: 'power3.out',
           stagger: 0.1,
+          // Wait for the loading intro's curtain to start lifting.
+          delay: playIntro ? INTRO_DURATION - 0.4 : 0,
         })
+
+        const scrollRange = () => ({
+          trigger: root.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        })
+
+        // The text drifts up and fades. Only opacity changes on the 3D wrapper:
+        // scaling or moving it would resize the canvas and push the scene sideways.
+        gsap.to('[data-scrub="content"]', {
+          y: -90,
+          opacity: 0.15,
+          ease: 'none',
+          scrollTrigger: scrollRange(),
+        })
+        gsap.to('[data-scrub="scene"]', {
+          opacity: 0.2,
+          ease: 'none',
+          scrollTrigger: scrollRange(),
+        })
+
+        // The 3D scene reads this value every frame to zoom, spin and drift.
+        ScrollTrigger.create({
+          ...scrollRange(),
+          onUpdate: (self) => {
+            heroScroll.progress = self.progress
+          },
+        })
+
+        return () => {
+          heroScroll.progress = 0
+        }
       })
       return () => mm.revert()
     },
@@ -48,7 +86,7 @@ export default function Hero() {
       />
 
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 lg:grid-cols-[1.15fr_1fr]">
-        <div>
+        <div data-scrub="content">
           <p
             data-hero
             className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-mono text-xs text-mist-300"
@@ -125,10 +163,12 @@ export default function Hero() {
         </div>
 
         {isLarge && (
-          <div data-hero aria-hidden="true" className="relative h-[34rem]">
-            <Suspense fallback={null}>
-              <HeroScene animate={!reduceMotion} />
-            </Suspense>
+          <div data-scrub="scene">
+            <div data-hero aria-hidden="true" className="relative h-[34rem]">
+              <Suspense fallback={null}>
+                <HeroScene animate={!reduceMotion} />
+              </Suspense>
+            </div>
           </div>
         )}
       </div>
