@@ -1,9 +1,10 @@
 import BackgroundCanvas from './components/BackgroundCanvas.tsx'
-import EffectsToggle from './components/EffectsToggle.tsx'
+import FloatingControls from './components/FloatingControls.tsx'
 import Footer from './components/Footer.tsx'
 import Navbar from './components/Navbar.tsx'
 import Preloader from './components/Preloader.tsx'
 import ScrollProgress from './components/ScrollProgress.tsx'
+import ScrollToTop from './components/ScrollToTop.tsx'
 import SectionDivider from './components/SectionDivider.tsx'
 import SmoothScroll from './components/SmoothScroll.tsx'
 import TechMarquee from './components/TechMarquee.tsx'
@@ -44,7 +45,8 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-      <EffectsToggle />
+      <ScrollToTop />
+      <FloatingControls />
     </>
   )
 }

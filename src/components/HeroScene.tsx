@@ -3,26 +3,15 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
 import { MathUtils } from 'three'
 import type { Group, Mesh } from 'three'
+import { useAccent } from '../lib/accent.ts'
 import { heroScroll } from '../lib/scrollState.ts'
+import { mulberry32 } from '../lib/random.ts'
 
-const VOLT = '#c8ff3d'
 const AQUA = '#3ee6d0'
 const IRIS = '#8c7dff'
 
 interface AnimateProps {
   animate: boolean
-}
-
-// Small seeded random generator so the star field looks the same on every load.
-function mulberry32(seed: number) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
 }
 
 interface SatelliteProps extends AnimateProps {
@@ -83,6 +72,7 @@ function Stars({ count }: { count: number }) {
 function Scene({ animate }: AnimateProps) {
   const pivot = useRef<Group>(null)
   const core = useRef<Group>(null)
+  const { color: accent } = useAccent()
 
   useFrame((state, delta) => {
     if (!animate) return
@@ -120,8 +110,8 @@ function Scene({ animate }: AnimateProps) {
             <mesh>
               <icosahedronGeometry args={[1.45, 1]} />
               <meshStandardMaterial
-                color={VOLT}
-                emissive={VOLT}
+                color={accent}
+                emissive={accent}
                 emissiveIntensity={0.6}
                 wireframe
               />
@@ -148,7 +138,7 @@ function Scene({ animate }: AnimateProps) {
           <meshBasicMaterial color={IRIS} transparent opacity={0.45} />
         </mesh>
 
-        <Satellite radius={2.2} speed={0.7} size={0.09} color={VOLT} offset={0} animate={animate} />
+        <Satellite radius={2.2} speed={0.7} size={0.09} color={accent} offset={0} animate={animate} />
         <Satellite radius={2.7} speed={0.5} size={0.07} color={AQUA} offset={2} animate={animate} />
         <Satellite radius={1.9} speed={0.9} size={0.06} color={IRIS} offset={4} animate={animate} />
       </group>

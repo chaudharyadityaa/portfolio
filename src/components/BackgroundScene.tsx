@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Color, MathUtils } from 'three'
-import type { Group, Mesh, Points } from 'three'
+import { Color, MathUtils, Object3D } from 'three'
+import type { Group, InstancedMesh, Points } from 'three'
+import { useAccent } from '../lib/accent.ts'
 import { mulberry32 } from '../lib/random.ts'
 
-const VOLT = '#c8ff3d'
 const AQUA = '#3ee6d0'
 const IRIS = '#8c7dff'
 
@@ -93,20 +93,78 @@ function Morph({ center, half, position, children }: MorphProps) {
   return <group ref={ref}>{children}</group>
 }
 
-function Knot() {
-  const ref = useRef<Mesh>(null)
+const HELIX_STEPS = 40
+const HELIX_RADIUS = 1
+const HELIX_HEIGHT = 4.8
 
-  useFrame((_, delta) => {
-    if (!ref.current) return
-    ref.current.rotation.x += delta * 0.15
-    ref.current.rotation.y += delta * 0.2
+function helixPoint(step: number, offset: number): [number, number, number] {
+  const progress = step / (HELIX_STEPS - 1)
+  const angle = progress * Math.PI * 4 + offset
+  return [
+    Math.cos(angle) * HELIX_RADIUS,
+    (progress - 0.5) * HELIX_HEIGHT,
+    Math.sin(angle) * HELIX_RADIUS,
+  ]
+}
+
+// Two twisting strands of glowing beads joined by faint rungs.
+function Helix() {
+  const group = useRef<Group>(null)
+  const beads = useRef<InstancedMesh>(null)
+
+  const rungPositions = useMemo(() => {
+    const data = new Float32Array(HELIX_STEPS * 6)
+    for (let i = 0; i < HELIX_STEPS; i++) {
+      data.set(helixPoint(i, 0), i * 6)
+      data.set(helixPoint(i, Math.PI), i * 6 + 3)
+    }
+    return data
+  }, [])
+
+  useLayoutEffect(() => {
+    const mesh = beads.current
+    if (!mesh) return
+    const dummy = new Object3D()
+    const first = new Color(AQUA)
+    const second = new Color(IRIS)
+
+    for (let i = 0; i < HELIX_STEPS; i++) {
+      const [ax, ay, az] = helixPoint(i, 0)
+      dummy.position.set(ax, ay, az)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(i, dummy.matrix)
+      mesh.setColorAt(i, first)
+
+      const [bx, by, bz] = helixPoint(i, Math.PI)
+      dummy.position.set(bx, by, bz)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(HELIX_STEPS + i, dummy.matrix)
+      mesh.setColorAt(HELIX_STEPS + i, second)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }, [])
+
+  useFrame((state, delta) => {
+    const current = group.current
+    if (!current) return
+    current.rotation.y += delta * 0.35
+    current.position.y = Math.sin(state.clock.elapsedTime * 0.7) * 0.12
   })
 
   return (
-    <mesh ref={ref}>
-      <torusKnotGeometry args={[1.1, 0.3, 180, 18, 2, 3]} />
-      <meshStandardMaterial color={AQUA} emissive={AQUA} emissiveIntensity={0.7} wireframe />
-    </mesh>
+    <group ref={group} rotation={[0, 0, 0.35]}>
+      <instancedMesh ref={beads} args={[undefined, undefined, HELIX_STEPS * 2]}>
+        <sphereGeometry args={[0.11, 16, 16]} />
+        <meshBasicMaterial color="#ffffff" toneMapped={false} />
+      </instancedMesh>
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[rungPositions, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color="#b4bbd0" transparent opacity={0.3} />
+      </lineSegments>
+    </group>
   )
 }
 
@@ -163,6 +221,7 @@ for (let x = -1; x <= 1; x++) {
 
 function Lattice() {
   const ref = useRef<Group>(null)
+  const { color } = useAccent()
 
   useFrame((_, delta) => {
     if (!ref.current) return
@@ -175,7 +234,7 @@ function Lattice() {
       {LATTICE_CELLS.map(([x, y, z]) => (
         <mesh key={`${x}-${y}-${z}`} position={[x, y, z]}>
           <boxGeometry args={[0.55, 0.55, 0.55]} />
-          <meshStandardMaterial color={VOLT} emissive={VOLT} emissiveIntensity={0.5} wireframe />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} wireframe />
         </mesh>
       ))}
     </group>
@@ -184,6 +243,7 @@ function Lattice() {
 
 function Globe() {
   const ref = useRef<Group>(null)
+  const { color } = useAccent()
 
   useFrame((_, delta) => {
     if (ref.current) ref.current.rotation.y += delta * 0.25
@@ -197,7 +257,7 @@ function Globe() {
       </mesh>
       <mesh>
         <sphereGeometry args={[0.45, 32, 32]} />
-        <meshStandardMaterial color={VOLT} emissive={VOLT} emissiveIntensity={1.2} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
       </mesh>
       <mesh rotation={[Math.PI / 2.2, 0, 0]}>
         <torusGeometry args={[1.9, 0.012, 16, 160]} />
@@ -205,7 +265,7 @@ function Globe() {
       </mesh>
       <mesh rotation={[Math.PI / 3, 0.8, 0]}>
         <torusGeometry args={[2.3, 0.01, 16, 160]} />
-        <meshBasicMaterial color={VOLT} transparent opacity={0.4} />
+        <meshBasicMaterial color={color} transparent opacity={0.4} />
       </mesh>
     </group>
   )
@@ -255,7 +315,7 @@ function Scene({ fadeRef }: SceneProps) {
 
       <group ref={rig}>
         <Morph center={1.5} half={1.4} position={position}>
-          <Knot />
+          <Helix />
         </Morph>
         <Morph center={3} half={1} position={position}>
           <Galaxy />

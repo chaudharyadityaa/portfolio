@@ -1,5 +1,5 @@
 /* GSAP drives transform on magnetic buttons, so CSS must not animate it too. */
 a.rounded-full,
 button.rounded-full {
-  transition-property: color, background-color, border-color, opacity, box-shadow, scale;
+  transition-property: color, background-color, border-color, opacity, box-shadow, scale, translate;
 }

@@ -1,6 +1,7 @@
 import { ArrowUpRight, Code, Download, Link2, Mail, MapPin } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import ContactForm from '../components/ContactForm.tsx'
+import CopyButton from '../components/CopyButton.tsx'
 import Reveal from '../components/Reveal.tsx'
 import SectionHeading from '../components/SectionHeading.tsx'
 import { profile } from '../data/profile.ts'
@@ -11,10 +12,11 @@ interface Channel {
   icon: LucideIcon
   href?: string
   external?: boolean
+  copy?: boolean
 }
 
 const channels: Channel[] = [
-  { label: 'Email', value: profile.email, icon: Mail, href: `mailto:${profile.email}` },
+  { label: 'Email', value: profile.email, icon: Mail, href: `mailto:${profile.email}`, copy: true },
   {
     label: 'LinkedIn',
     value: 'linkedin.com/in/adityachaudhary01',
@@ -66,6 +68,19 @@ export default function Contact() {
                     )}
                   </>
                 )
+
+                if (channel.copy && channel.href) {
+                  return (
+                    <li key={channel.label}>
+                      <div className={`${rowClass} transition-colors hover:border-volt/50`}>
+                        <a href={channel.href} className="flex min-w-0 flex-1 items-center gap-4">
+                          {content}
+                        </a>
+                        <CopyButton value={channel.value} label={channel.label.toLowerCase()} />
+                      </div>
+                    </li>
+                  )
+                }
 
                 return (
                   <li key={channel.label}>

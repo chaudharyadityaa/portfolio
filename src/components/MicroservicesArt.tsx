@@ -75,8 +75,15 @@ export default function MicroservicesArt() {
         </g>
       ))}
 
-      <circle cx="320" cy="180" r="46" fill="#c8ff3d" fillOpacity="0.15" className="motion-safe:animate-pulse" />
-      <circle cx="320" cy="180" r="33" fill="#c8ff3d" />
+      <circle
+        cx="320"
+        cy="180"
+        r="46"
+        fillOpacity="0.15"
+        style={{ fill: 'var(--color-volt)' }}
+        className="motion-safe:animate-pulse"
+      />
+      <circle cx="320" cy="180" r="33" style={{ fill: 'var(--color-volt)' }} />
       <text x="320" y="177" textAnchor="middle" fill="#07080d" fontSize="11" fontWeight="700" fontFamily={MONO}>
         API
       </text>

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { registerLenis, scrollToTarget } from '../lib/scroll.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -10,6 +11,7 @@ export default function SmoothScroll() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const lenis = new Lenis({ lerp: 0.09 })
+    registerLenis(lenis)
 
     // Keep GSAP ScrollTrigger in sync with Lenis' smoothed scroll position.
     lenis.on('scroll', ScrollTrigger.update)
@@ -26,13 +28,14 @@ export default function SmoothScroll() {
       const target = document.querySelector<HTMLElement>(hash)
       if (!target) return
       event.preventDefault()
-      lenis.scrollTo(target, { offset: -72, duration: 1.4 })
+      scrollToTarget(target)
     }
     document.addEventListener('click', onClick)
 
     return () => {
       document.removeEventListener('click', onClick)
       gsap.ticker.remove(tick)
+      registerLenis(null)
       lenis.destroy()
     }
   }, [])
