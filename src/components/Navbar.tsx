@@ -6,6 +6,7 @@ import RollingText from './RollingText.tsx'
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('')
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -22,6 +23,22 @@ export default function Navbar() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
+
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.querySelector(item.href))
+      .filter((el): el is Element => el !== null)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(`#${entry.target.id}`)
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
 
   const solid = scrolled || open
 
@@ -46,13 +63,20 @@ export default function Navbar() {
 
         <ul className="hidden items-center gap-7 lg:flex xl:gap-10">
           {navItems.map((item) => (
-            <li key={item.href}>
+            <li key={item.href} className="relative">
               <a
                 href={item.href}
+                aria-current={active === item.href ? 'true' : undefined}
                 className="group/roll font-display text-base font-extrabold tracking-wide text-mist-100 uppercase xl:text-lg"
               >
                 <RollingText text={item.label} />
               </a>
+              <span
+                aria-hidden="true"
+                className={`absolute -bottom-2 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-volt transition-all duration-300 ${
+                  active === item.href ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
+                }`}
+              />
             </li>
           ))}
         </ul>
@@ -84,7 +108,9 @@ export default function Navbar() {
                 <a
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-3 font-display text-3xl font-extrabold tracking-tight text-mist-100 uppercase hover:bg-white/5 hover:text-volt"
+                  className={`block rounded-lg px-3 py-3 font-display text-3xl font-extrabold tracking-tight uppercase hover:bg-white/5 hover:text-volt ${
+                    active === item.href ? 'text-volt' : 'text-mist-100'
+                  }`}
                 >
                   {item.label}
                 </a>
