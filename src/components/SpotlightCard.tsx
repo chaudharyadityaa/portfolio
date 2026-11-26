@@ -16,8 +16,9 @@ export default function SpotlightCard({ children, className = '' }: SpotlightCar
   return (
     <div
       onPointerMove={handlePointerMove}
-      className={`spotlight glass rounded-2xl p-6 ${className}`}
+      className={`spotlight glass pop-card rounded-2xl p-6 ${className}`}
     >
+      <span className="pop-sheen" aria-hidden="true" />
       {children}
     </div>
   )

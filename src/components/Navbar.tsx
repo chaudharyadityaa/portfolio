@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { navItems } from '../data/profile.ts'
+import RollingText from './RollingText.tsx'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -34,20 +35,23 @@ export default function Navbar() {
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5"
+        className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5"
       >
-        <a href="#home" className="font-mono text-sm font-semibold text-mist-100">
-          <span className="text-volt">&lt;</span>AC<span className="text-volt">/&gt;</span>
+        <a
+          href="#home"
+          className="roll-host font-display text-2xl font-extrabold tracking-tight text-mist-100"
+        >
+          <RollingText text="<AC/>" />
         </a>
 
-        <ul className="hidden items-center gap-8 md:flex">
+        <ul className="hidden items-center gap-10 md:flex">
           {navItems.map((item) => (
             <li key={item.href}>
               <a
                 href={item.href}
-                className="text-sm text-mist-300 transition-colors hover:text-volt"
+                className="roll-host font-display text-lg font-extrabold tracking-wide text-mist-100 uppercase"
               >
-                {item.label}
+                <RollingText text={item.label} />
               </a>
             </li>
           ))}
@@ -55,9 +59,9 @@ export default function Navbar() {
 
         <a
           href="#contact"
-          className="hidden rounded-full bg-volt px-4 py-2 text-sm font-semibold text-ink-950 transition-transform hover:scale-105 md:inline-block"
+          className="roll-host roll-keep hidden rounded-full bg-volt px-6 py-3 font-display text-base font-extrabold tracking-wide text-ink-950 uppercase hover:shadow-[0_0_30px_-4px_var(--color-volt)] md:inline-block"
         >
-          Let&apos;s talk
+          <RollingText text="Let's talk" />
         </a>
 
         <button
@@ -68,7 +72,7 @@ export default function Navbar() {
           aria-controls="mobile-menu"
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? <X size={22} /> : <Menu size={22} />}
+          {open ? <X size={24} /> : <Menu size={24} />}
         </button>
       </nav>
 
@@ -80,7 +84,7 @@ export default function Navbar() {
                 <a
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-3 text-base text-mist-100 hover:bg-white/5"
+                  className="block rounded-lg px-3 py-3 font-display text-3xl font-extrabold tracking-tight text-mist-100 uppercase hover:bg-white/5 hover:text-volt"
                 >
                   {item.label}
                 </a>

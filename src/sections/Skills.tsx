@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import {
   Cloud,
   Code,
@@ -47,18 +48,21 @@ export default function Skills() {
             return (
               <li key={group.title}>
                 <Reveal delay={(index % 3) * 0.08} className="h-full">
-                  <SpotlightCard className="h-full">
+                  <SpotlightCard className="group h-full">
                     <div className="flex items-center gap-3">
-                      <span className="grid size-10 place-items-center rounded-xl bg-volt/10 text-volt">
+                      <span className="grid size-10 place-items-center rounded-xl bg-volt/10 text-volt transition-all duration-500 group-hover:rotate-[360deg] group-hover:scale-110 group-hover:bg-volt group-hover:text-ink-950">
                         <Icon size={20} aria-hidden="true" />
                       </span>
-                      <h3 className="text-lg font-semibold">{group.title}</h3>
+                      <h3 className="font-display text-xl font-extrabold tracking-tight">
+                        {group.title}
+                      </h3>
                     </div>
                     <ul className="mt-5 flex flex-wrap gap-2">
-                      {group.items.map((item) => (
+                      {group.items.map((item, i) => (
                         <li
                           key={item}
-                          className="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-mist-300 transition-colors hover:border-volt/50 hover:text-volt"
+                          style={{ '--i': i } as CSSProperties}
+                          className="pop-chip rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-mist-300"
                         >
                           {item}
                         </li>
