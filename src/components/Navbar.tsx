@@ -39,7 +39,7 @@ export default function Navbar() {
       >
         <a
           href="#home"
-          className="roll-host shrink-0 font-display text-2xl font-extrabold tracking-tight text-mist-100"
+          className="group/roll shrink-0 font-display text-2xl font-extrabold tracking-tight text-mist-100"
         >
           <RollingText text="<AC/>" />
         </a>
@@ -49,7 +49,7 @@ export default function Navbar() {
             <li key={item.href}>
               <a
                 href={item.href}
-                className="roll-host font-display text-base font-extrabold tracking-wide text-mist-100 uppercase xl:text-lg"
+                className="group/roll font-display text-base font-extrabold tracking-wide text-mist-100 uppercase xl:text-lg"
               >
                 <RollingText text={item.label} />
               </a>
@@ -59,9 +59,9 @@ export default function Navbar() {
 
         <a
           href="#contact"
-          className="roll-host roll-keep hidden shrink-0 rounded-full bg-volt px-5 py-2.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap text-ink-950 uppercase hover:shadow-[0_0_30px_-4px_var(--color-volt)] lg:inline-block xl:px-6 xl:py-3 xl:text-base"
+          className="group/roll hidden shrink-0 rounded-full bg-volt px-5 py-2.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap text-ink-950 uppercase hover:shadow-[0_0_30px_-4px_var(--color-volt)] lg:inline-block xl:px-6 xl:py-3 xl:text-base"
         >
-          <RollingText text="Let's talk" />
+          <RollingText text="Let's talk" keepColor />
         </a>
 
         <button

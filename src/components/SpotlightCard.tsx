@@ -19,12 +19,14 @@ export default function SpotlightCard({
   }
 
   return (
-    <div
-      onPointerMove={handlePointerMove}
-      className={`spotlight glass pop-card rounded-2xl ${padding} ${className}`}
-    >
-      <span className="pop-sheen" aria-hidden="true" />
-      {children}
+    <div className={`pop-wrap ${className}`}>
+      <div
+        onPointerMove={handlePointerMove}
+        className={`spotlight glass pop-card h-full rounded-2xl ${padding}`}
+      >
+        <span className="pop-sheen" aria-hidden="true" />
+        {children}
+      </div>
     </div>
   )
 }
